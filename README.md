@@ -28,9 +28,9 @@ mkdir kafka && tar xzf kafka_2.13-4.1.2.tgz -C kafka --strip-components 1
 
 # Veri seti
 mkdir -p data
-curl -L -o data/online_retail.csv https://raw.githubusercontent.com/databricks/Spark-The-Definitive-Guide/master/data/retail-data/all/online-retail-dataset.csv
+test -f data/online_retail.csv || curl -fL -o data/online_retail.csv https://raw.githubusercontent.com/databricks/Spark-The-Definitive-Guide/master/data/retail-data/all/online-retail-dataset.csv
 ```
-Java başka bir yerdeyse notebook'ların ilk hücresindeki ve `kafka_baslat.sh` içindeki `JAVA_HOME` değiştirilmelidir.
+Java başka bir yerdeyse Jupyter ve Kafka’yı başlatmadan önce `export JAVA_HOME="$(/usr/libexec/java_home -v 17)"` komutuyla Java 17 yolunu ayarlayın ve `"$JAVA_HOME/bin/java" -version` ile sürümü doğrulayın. Kafka betiği servis hazır olana kadar bekler; hazır değilse hata bildirir.
 3 ve 5 numaralı notebook'lar ilk çalıştırmada Spark paketlerini indirir, internet gerekir.
 
 ## Çalıştırma
