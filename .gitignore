@@ -1,0 +1,8 @@
+.venv/
+kafka/
+data/
+spark-warehouse/
+.ipynb_checkpoints/
+.DS_Store
+# Öğrenci numarası içerdiği için herkese açık depoya konmaz
+YMH421_Rapor.docx
