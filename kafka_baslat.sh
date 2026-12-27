@@ -1,18 +1,21 @@
 #!/bin/bash
 # Yerel Kafka'yı başlatır ve "siparisler" konusunu oluşturur.
 set -e
-if [ -z "${JAVA_HOME:-}" ]; then
-    JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null) || {
-        echo "Java 17 bulunamadı. JAVA_HOME değişkenini Java 17 konumuna ayarlayın." >&2
-        exit 1
-    }
-    if ! "$JAVA_HOME/bin/java" -version 2>&1 | head -n 1 | grep -Eq 'version "17([."]|$)'; then
-        echo "Java 17 bulunamadı. JAVA_HOME değişkenini Java 17 konumuna ayarlayın." >&2
-        exit 1
+
+# Java 17'yi bul: önce JAVA_HOME, sonra Homebrew (Apple Silicon / Intel), sonra macOS'a kurulu Java
+java17=""
+for yol in "${JAVA_HOME:-}" /opt/homebrew/opt/openjdk@17 /usr/local/opt/openjdk@17 "$(/usr/libexec/java_home -v 17 2>/dev/null)"; do
+    if "$yol/bin/java" -version 2>&1 | grep -q 'version "17'; then
+        java17="$yol"
+        break
     fi
+done
+if [ -z "$java17" ]; then
+    echo "Java 17 bulunamadı. JAVA_HOME değişkenini Java 17 konumuna ayarlayın." >&2
+    exit 1
 fi
-export JAVA_HOME
-export KAFKA_OPTS="-Duser.language=en"
+export JAVA_HOME="$java17"
+export KAFKA_OPTS="-Duser.language=en"   # Türkçe sistem dilinde i/İ dönüşümü Kafka'yı bozuyor
 cd "$(dirname "$0")/kafka" || { echo "kafka/ bulunamadı; README'deki kurulum adımını izleyin." >&2; exit 1; }
 
 kontrol_ayarlari=$(mktemp "${TMPDIR:-/tmp}/ymh-kafka.XXXXXX")
